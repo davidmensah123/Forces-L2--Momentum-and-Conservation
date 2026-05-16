@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momentum | Interactive Physics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #4f46e5; /* Indigo */
+            --secondary: #64748b;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+
+        .math-block {
+            font-family: 'Fira Code', monospace;
+            background: #eef2ff;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            color: #3730a3;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .hero-pattern {
+            background-color: #4f46e5;
+            background-image: radial-gradient(#6366f1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .solution-box {
+            display: none;
+        }
+
+        .quiz-option {
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background-color: #f5f3ff;
+        }
+
+        .correct {
+            border-color: #22c55e !important;
+            background-color: #f0fdf4 !important;
+        }
+
+        .incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        .cradle-ball {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="hero-pattern text-white py-20 px-6 text-center">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-4">Momentum</h1>
+        <p class="text-xl opacity-90 max-w-2xl mx-auto">Conservation Laws and the Physics of Collisions.</p>
+        <div class="mt-8 flex justify-center gap-4">
+            <span class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-sm font-semibold uppercase tracking-wider">IB/AQA/OCR/EDEXCEL</span>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 -mt-12">
+        
+        <section class="card p-8 mb-12 border-t-8 border-indigo-500">
+            <h2 class="text-2xl font-bold mb-6 flex items-center text-indigo-900">
+                <i class="fas fa-bullseye text-indigo-500 mr-3"></i> Learning Objectives
+            </h2>
+            <div class="grid md:grid-cols-3 gap-4 text-slate-600 font-medium">
+                <div class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    Describe and calculate linear momentum.
+                </div>
+                <div class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    Discuss the Law of Conservation of Momentum.
+                </div>
+                <div class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    Analyze elastic and inelastic collisions.
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-indigo-600 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-microscope text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Nature of Science</h2>
+            </div>
+            <div class="card p-8 bg-indigo-50 border-l-4 border-indigo-500">
+                <h3 class="text-xl font-bold mb-4 text-indigo-800 text-sm uppercase tracking-wider">Universal Symmetry</h3>
+                <p class="text-slate-700 leading-relaxed mb-4">
+                    The conservation of momentum is abundantly confirmed by observations and experiment. It can even be mathematically deduced on the reasonable presumption that <strong>space is uniform</strong>—that is, there is nothing in the laws of nature that singles out one position in space as peculiar compared with any other.
+                </p>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-slate-800 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-tachometer-alt text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Defining Momentum</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="card p-8 bg-white border-l-4 border-slate-800">
+                    <h3 class="text-xl font-bold mb-4 text-slate-800 uppercase text-xs tracking-widest">Formula</h3>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Momentum is a vector quantity that depends on the <strong>mass</strong> and <strong>velocity</strong> of an object.
+                    </p>
+                    <div class="math-block text-2xl text-center py-6">
+                        $p = m \times v$
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-4 font-mono text-center">Unit: $\text{kg ms}^{-1}$</p>
+                </div>
+
+                <div class="card p-8 bg-slate-900 text-white">
+                    <h3 class="text-lg font-bold mb-6 text-indigo-400 uppercase text-xs tracking-widest">Interactive Calculator</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Mass ($m$)</label>
+                            <div class="flex gap-2 text-black">
+                                <input type="number" id="calcM" value="100" class="w-full p-2 bg-white border border-white/10 rounded font-mono text-sm" oninput="updateMomentumCalc()">
+                                <select id="unitM" class="bg-slate-800 border border-white/10 text-[10px] text-white rounded px-2" onchange="updateMomentumCalc()">
+                                    <option value="1">kg</option>
+                                    <option value="0.001" selected>g</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Velocity ($v$ / $\text{ms}^{-1}$)</label>
+                            <input type="number" id="calcV" value="10" class="w-full p-2 bg-white border border-white/10 rounded font-mono text-sm text-black" oninput="updateMomentumCalc()">
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex justify-between items-end">
+                            <div>
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Resultant Momentum ($p$)</p>
+                                <p id="calcRes" class="text-3xl font-black text-indigo-400">1.00 <span class="text-sm font-normal text-slate-400">$\text{kg ms}^{-1}$</span></p>
+                            </div>
+                            <i class="fas fa-equals text-slate-600 text-2xl mb-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="card p-8 bg-white shadow-xl border-2 border-indigo-100">
+                <h3 class="text-xl font-bold mb-6 text-indigo-900 flex items-center">
+                    <i class="fas fa-pencil-alt mr-3"></i> Task: Basic Calculations
+                </h3>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="text-sm font-bold text-slate-700 mb-2">1. A $100\text{ g}$ football at $10\text{ ms}^{-1}$</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansTask1" class="w-full p-2 border rounded font-mono text-sm" placeholder="Momentum (kg ms⁻¹)">
+                                <button onclick="checkBasic(1, 1)" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold text-xs">Mark</button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="text-sm font-bold text-slate-700 mb-2">2. A Ford Capri ($p = 400\text{ kg ms}^{-1}$, $v = 30\text{ ms}^{-1}$)</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansTask2" class="w-full p-2 border rounded font-mono text-sm" placeholder="Mass (kg)">
+                                <button onclick="checkBasic(2, 13.33)" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold text-xs">Mark</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="text-sm font-bold text-slate-700 mb-2">3. A $20\text{ g}$ pen at $5\text{ ms}^{-1}$</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansTask3" class="w-full p-2 border rounded font-mono text-sm" placeholder="Momentum (kg ms⁻¹)">
+                                <button onclick="checkBasic(3, 0.1)" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold text-xs">Mark</button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="text-sm font-bold text-slate-700 mb-2">4. A $70\text{ kg}$ jumper ($p = 350\text{ kg ms}^{-1}$)</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansTask4" class="w-full p-2 border rounded font-mono text-sm" placeholder="Velocity (ms⁻¹)">
+                                <button onclick="checkBasic(4, 5)" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold text-xs">Mark</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-slate-700 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-circle-nodes text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Momentum Transfer</h2>
+            </div>
+
+            <div class="card p-8 bg-white border-l-4 border-slate-700 mb-8">
+                <div class="flex flex-col lg:flex-row gap-12">
+                    <div class="flex-1">
+                        <h3 class="text-xl font-bold mb-4 text-slate-800">Newton's Cradle</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            When the right-hand ball is lifted and let go, it converts GPE to KE. Upon impact, momentum is transferred through the static balls to the last ball, which gains the energy to move upwards.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                                <p class="text-xs font-bold text-indigo-700 uppercase mb-2 text-center text-xs">Analysis via Energy</p>
+                                <p class="text-center text-[11px] text-slate-500 leading-relaxed">$\text{GPE} \rightarrow \text{KE} \rightarrow \text{Compression (Elastic Potential)} \rightarrow \text{KE} \rightarrow \text{GPE}$.</p>
+                            </div>
+                            <div class="p-4 bg-slate-900 text-white rounded-xl border border-white/10">
+                                <p class="text-xs font-bold text-indigo-300 uppercase mb-2 text-center text-xs">Analysis via Momentum</p>
+                                <p class="text-center text-[11px] text-slate-400 font-mono">$p_{\text{lost, ball 1}} = p_{\text{gained, ball 5}}$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:w-80 flex flex-col items-center">
+                        <div class="relative w-full h-48 bg-slate-50 rounded-2xl border border-slate-200 flex justify-center overflow-hidden">
+                            <div class="absolute top-4 w-40 h-2 bg-slate-400 rounded-full"></div>
+                            <div class="flex gap-0 pt-6">
+                                <div id="ball1" class="cradle-ball flex flex-col items-center origin-top" style="transform: rotate(0deg)">
+                                    <div class="w-0.5 h-20 bg-slate-300"></div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 shadow-inner"></div>
+                                </div>
+                                <div class="flex flex-col items-center"><div class="w-0.5 h-20 bg-slate-300"></div><div class="w-8 h-8 rounded-full bg-slate-400"></div></div>
+                                <div class="flex flex-col items-center"><div class="w-0.5 h-20 bg-slate-300"></div><div class="w-8 h-8 rounded-full bg-slate-400"></div></div>
+                                <div class="flex flex-col items-center"><div class="w-0.5 h-20 bg-slate-300"></div><div class="w-8 h-8 rounded-full bg-slate-400"></div></div>
+                                <div id="ball5" class="cradle-ball flex flex-col items-center origin-top">
+                                    <div class="w-0.5 h-20 bg-slate-300"></div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 shadow-inner"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="animateCradle()" class="mt-4 w-full bg-slate-800 text-white py-2 rounded-xl font-bold hover:bg-slate-900 transition-all text-sm">
+                            Demonstrate Transfer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-rose-600 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-shield-alt text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Conservation & Impulse</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="card p-8 bg-white border-l-4 border-rose-500">
+                    <h3 class="text-xl font-bold mb-4 text-rose-800 uppercase text-xs tracking-widest">Conservation Law</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                        Total momentum before collision is equal to total momentum after collision provided no external force acts on the system.
+                    </p>
+                    <div class="math-block text-sm text-center">
+                        $\Sigma p_{\text{initial}} = \Sigma p_{\text{final}}$
+                    </div>
+                </div>
+
+                <div class="card p-8 bg-slate-900 text-white text-center">
+                    <h3 class="text-lg font-bold mb-4 text-rose-400 uppercase text-xs tracking-widest">Impulse ($F \Delta t$)</h3>
+                    <div class="flex justify-center items-center py-4 gap-10">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-rose-500 rounded-full flex items-center justify-center mb-2 shadow-lg shadow-rose-500/50">
+                                <i class="fas fa-hand-fist text-white text-2xl"></i>
+                            </div>
+                            <p class="text-[9px] font-bold text-slate-400">SMALL FORCE ($f$)</p>
+                            <p class="text-xs text-rose-400 font-mono">$f \times T$</p>
+                        </div>
+                        <div class="h-10 w-0.5 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-rose-500 rounded-full flex items-center justify-center mb-2 shadow-lg shadow-rose-500/50">
+                                <i class="fas fa-hand-fist text-white text-3xl"></i>
+                            </div>
+                            <p class="text-[9px] font-bold text-slate-400">LARGE FORCE ($F$)</p>
+                            <p class="text-xs text-rose-400 font-mono">$F \times t$</p>
+                        </div>
+                    </div>
+                    <p class="text-center text-[10px] text-slate-400 mt-4 leading-relaxed italic border-t border-white/10 pt-4">
+                        "Impulse is equal to the change in momentum. Both scenarios shown result in the SAME change."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-emerald-600 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-compress-arrows-alt text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Scenarios of Collisions</h2>
+            </div>
+
+            <div class="card p-8 bg-white border-l-4 border-emerald-500 mb-8">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div id="simCollision" class="h-32 bg-slate-50 rounded-xl border border-slate-200 relative overflow-hidden mb-6 flex items-center">
+                            <div id="objA" class="w-10 h-10 rounded-full bg-indigo-500 absolute" style="left: 20px"></div>
+                            <div id="objB" class="w-10 h-10 rounded-full bg-emerald-500 absolute" style="left: 180px"></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="runCollision('elastic')" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg font-bold text-[10px] uppercase">Simulate Elastic</button>
+                            <button onclick="runCollision('inelastic')" class="flex-1 bg-emerald-600 text-white py-2 rounded-lg font-bold text-[10px] uppercase">Simulate Inelastic</button>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                            <h4 class="font-bold text-indigo-700 text-xs uppercase mb-1">Elastic Collision</h4>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">Objects move separately after collision. <strong>Kinetic Energy is conserved.</strong></p>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <h4 class="font-bold text-emerald-700 text-xs uppercase mb-1">Inelastic Collision</h4>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">Objects stick together and move at same speed. <strong>Kinetic Energy is NOT conserved.</strong></p>
+                            <p class="text-[10px] text-emerald-600 font-mono mt-1">$KE_{\text{final}} = \frac{1}{2}(m_1 + m_2)V^2$</p>
+                        </div>
+                        <p class="text-[10px] text-slate-400 italic font-medium">Total Momentum and Total Energy are always conserved in both kinds.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+             <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-indigo-700 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-square-root-variable text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Collision Derivations</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-8 bg-slate-900 text-white">
+                    <h4 class="text-indigo-400 font-bold uppercase text-[10px] tracking-widest mb-6 text-center text-xs">Elastic: Kinetic Energy Conserved</h4>
+                    <div class="space-y-4 text-xs font-mono opacity-80 leading-relaxed">
+                        <p>1. Momentum: $m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2$</p>
+                        <p>2. Energy: $\frac{1}{2}m_1u_1^2 + \frac{1}{2}m_2u_2^2 = \frac{1}{2}m_1v_1^2 + \frac{1}{2}m_2v_2^2$</p>
+                        <div class="pt-4 border-t border-white/10">
+                            <p class="text-indigo-300 font-bold mb-2">Combined Result for $v_1$:</p>
+                            <p class="text-white font-bold">$v_1 = u_1 \frac{(m_1 - m_2)}{(m_1 + m_2)} + \frac{2m_2}{(m_1 + m_2)} u_2$</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-8 bg-white border-l-4 border-indigo-600">
+                    <h4 class="text-indigo-600 font-bold uppercase text-[10px] tracking-widest mb-6 text-center text-xs">Inelastic: Loss of KE</h4>
+                    <div class="space-y-4">
+                        <div class="math-block text-xs py-3 text-center">
+                            $m_1u_1 + m_2u_2 = V(m_1 + m_2)$ <br>
+                            $KE_{\text{final}} = \frac{1}{2}(m_1 + m_2)V^2$
+                        </div>
+                        <p class="text-xs text-slate-500 italic text-center">If $u_2 = 0$, the ratio of Initial KE to Final KE is:</p>
+                        <div class="p-3 bg-slate-50 rounded border font-bold text-center text-sm">
+                            $KE_{\text{initial}} / KE_{\text{final}} = (m_1 + m_2) / m_1$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-amber-600 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-pencil-alt text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Calculation Challenges</h2>
+            </div>
+
+            <div class="space-y-6">
+                <div class="card p-8">
+                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-[10px] font-bold uppercase mb-2 inline-block">Problem 1</span>
+                    <h3 class="text-xl font-bold mb-4 text-indigo-900">Snooker Collision</h3>
+                    <p class="text-sm text-slate-600 mb-6 leading-relaxed bg-slate-50 p-4 rounded-lg">
+                        "A white snooker ball moving at <strong>$5\text{ ms}^{-1}$</strong> strikes a red ball and pots it. Both balls have a mass of <strong>$1\text{ kg}$</strong>. If the white ball continued in the same direction at <strong>$2\text{ ms}^{-1}$</strong>, what was the velocity of the red ball?"
+                    </p>
+                    <div class="max-w-xs space-y-4">
+                        <input type="number" id="ansFinal1" step="0.1" class="w-full p-3 border rounded-xl font-mono text-sm shadow-sm" placeholder="Velocity (ms⁻¹)">
+                        <div class="flex gap-2">
+                            <button onclick="checkTask(1, 3)" class="bg-amber-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Mark Answer</button>
+                            <button onclick="toggleSolution('Final1')" class="bg-white border border-slate-300 px-6 py-2.5 rounded-xl font-bold text-sm text-slate-600">Solution</button>
+                        </div>
+                    </div>
+                    <div id="solFinal1" class="solution-box mt-6 p-6 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed text-indigo-900">
+                        $\Sigma p_{\text{initial}} = 1(5) + 1(0) = 5\text{ kg ms}^{-1}$ <br>
+                        $\Sigma p_{\text{final}} = 1(2) + 1(v_{\text{red}})$ <br>
+                        $5 = 2 + v_{\text{red}}$ <br>
+                        $v_{\text{red}} =$ <span class="font-bold">3.0 ms⁻¹</span>
+                    </div>
+                </div>
+
+                <div class="card p-8">
+                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-[10px] font-bold uppercase mb-2 inline-block">Problem 2</span>
+                    <h3 class="text-xl font-bold mb-4 text-indigo-900">M1 Highway Collision</h3>
+                    <p class="text-sm text-slate-600 mb-6 leading-relaxed bg-slate-50 p-4 rounded-lg">
+                        "A car of mass <strong>$1000\text{ kg}$</strong> heading up the M1 at <strong>$50\text{ ms}^{-1}$</strong> collides with a stationary truck of mass <strong>$8000\text{ kg}$</strong> and sticks to it. What velocity does the wreckage move forward at?"
+                    </p>
+                    <div class="max-w-xs space-y-4">
+                        <input type="number" id="ansFinal2" step="0.01" class="w-full p-3 border rounded-xl font-mono text-sm shadow-sm" placeholder="Velocity (ms⁻¹)">
+                        <div class="flex gap-2">
+                            <button onclick="checkTask(2, 5.56, 0.05)" class="bg-amber-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Mark Answer</button>
+                            <button onclick="toggleSolution('Final2')" class="bg-white border border-slate-300 px-6 py-2.5 rounded-xl font-bold text-sm text-slate-600">Solution</button>
+                        </div>
+                    </div>
+                    <div id="solFinal2" class="solution-box mt-6 p-6 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed text-indigo-900">
+                        $\Sigma p_{\text{initial}} = 1000(50) + 8000(0) = 50,000\text{ kg ms}^{-1}$ <br>
+                        Inelastic Collision: $\Sigma p_{\text{final}} = (1000 + 8000) \times V$ <br>
+                        $50,000 = 9,000V$ <br>
+                        $V = 50 / 9 \approx$ <span class="font-bold">5.56 ms⁻¹</span>
+                    </div>
+                </div>
+
+                <div class="card p-8">
+                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-[10px] font-bold uppercase mb-2 inline-block">Problem 3</span>
+                    <h3 class="text-xl font-bold mb-4 text-indigo-900">The Defender Impact</h3>
+                    <p class="text-sm text-slate-600 mb-6 leading-relaxed bg-slate-50 p-4 rounded-lg">
+                        "A defender running away from a goalkeeper at <strong>$5\text{ ms}^{-1}$</strong> is hit in the back of his head by the goal kick. The ball stops dead and the player’s speed increases to <strong>$5.5\text{ ms}^{-1}$</strong>. If the ball had a mass of <strong>$500\text{ g}$</strong> and the player had a mass of <strong>$70\text{ kg}$</strong>, how fast was the ball moving?"
+                    </p>
+                    <div class="max-w-xs space-y-4">
+                        <input type="number" id="ansFinal3" step="0.1" class="w-full p-3 border rounded-xl font-mono text-sm shadow-sm" placeholder="Velocity (ms⁻¹)">
+                        <div class="flex gap-2">
+                            <button onclick="checkTask(3, 70)" class="bg-amber-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Mark Answer</button>
+                            <button onclick="toggleSolution('Final3')" class="bg-white border border-slate-300 px-6 py-2.5 rounded-xl font-bold text-sm text-slate-600">Solution</button>
+                        </div>
+                    </div>
+                    <div id="solFinal3" class="solution-box mt-6 p-6 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed text-indigo-900">
+                        $\Sigma p_{\text{initial}} = m_{\text{ball}} \times u_{\text{ball}} + m_{\text{player}} \times u_{\text{player}}$ <br>
+                        $\Sigma p_{\text{final}} = m_{\text{ball}}(0) + m_{\text{player}}(5.5)$ <br>
+                        $0.5 \times u_{\text{ball}} + 70(5) = 70(5.5)$ <br>
+                        $0.5 \times u_{\text{ball}} + 350 = 385$ <br>
+                        $0.5 \times u_{\text{ball}} = 35$ <br>
+                        u_ball = <span class="font-bold">70.0 ms⁻¹</span>
+                    </div>
+                </div>
+
+                <div class="card p-8">
+                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-[10px] font-bold uppercase mb-2 inline-block">Problem 4</span>
+                    <h3 class="text-xl font-bold mb-4 text-indigo-900">Recoil Speed</h3>
+                    <p class="text-sm text-slate-600 mb-6 leading-relaxed bg-slate-50 p-4 rounded-lg">
+                        "A gun has a recoil speed of <strong>$2\text{ ms}^{-1}$</strong> when firing. If the gun has a mass of <strong>$2\text{ kg}$</strong> and the bullet has a mass of <strong>$10\text{ g}$</strong>, what speed does the bullet come out at?"
+                    </p>
+                    <div class="max-w-xs space-y-4">
+                        <input type="number" id="ansFinal4" step="1" class="w-full p-3 border rounded-xl font-mono text-sm shadow-sm" placeholder="Velocity (ms⁻¹)">
+                        <div class="flex gap-2">
+                            <button onclick="checkTask(4, 400)" class="bg-amber-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Mark Answer</button>
+                            <button onclick="toggleSolution('Final4')" class="bg-white border border-slate-300 px-6 py-2.5 rounded-xl font-bold text-sm text-slate-600">Solution</button>
+                        </div>
+                    </div>
+                    <div id="solFinal4" class="solution-box mt-6 p-6 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed text-indigo-900">
+                        Total p_initial = $0\text{ kg ms}^{-1}$ (at rest) <br>
+                        $\Sigma p_{\text{final}} = m_{\text{gun}} \times v_{\text{recoil}} + m_{\text{bullet}} \times v_{\text{bullet}}$ <br>
+                        $0 = 2 \times (-2) + 0.01 \times v_{\text{bullet}}$ <br>
+                        $0 = -4 + 0.01 \times v_{\text{bullet}}$ <br>
+                        $4 = 0.01 \times v_{\text{bullet}}$ <br>
+                        v_bullet = <span class="font-bold">400 ms⁻¹</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-slate-800 text-white rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                    <i class="fas fa-check-double text-xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold">Knowledge Check</h2>
+            </div>
+            <div id="quizContainer" class="space-y-6">
+                <div class="card p-6 quiz-card" data-correct="1">
+                    <p class="font-bold mb-4 text-sm">1. What is the formula for the linear momentum $p$ of an object of mass $m$ moving with velocity $v$?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 0)">$p = \frac{m}{v}$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 1)">$p = m v$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 2)">$p = \frac{1}{2}m v^2$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 3)">$p = m v^2$</div>
+                    </div>
+                </div>
+                <div class="card p-6 quiz-card" data-correct="2">
+                    <p class="font-bold mb-4 text-sm">2. In a perfectly elastic collision between two bodies in an isolated system, which of the following is true regarding momentum and kinetic energy?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 0)">Only momentum is conserved.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 1)">Only kinetic energy is conserved.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 2)">Both momentum and kinetic energy are conserved.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 3)">Neither momentum nor kinetic energy is conserved.</div>
+                    </div>
+                </div>
+                <div class="card p-6 quiz-card" data-correct="0">
+                    <p class="font-bold mb-4 text-sm">3. Which of the following expressions represents the impulse experienced by an object during a collision where a constant force $F$ acts over a short time interval $\Delta t$?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 0)">$F \Delta t$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 1)">$\frac{F}{\Delta t}$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 2)">$\frac{1}{2}F \Delta t^2$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 3)">$F^2 \Delta t$</div>
+                    </div>
+                </div>
+                <div class="card p-6 quiz-card" data-correct="1">
+                    <p class="font-bold mb-4 text-sm">4. For a completely inelastic collision where object 1 ($m_1$, initial velocity $u_1$) collides with a stationary object 2 ($m_2$, $u_2 = 0$) and they stick together, what is the expression for their final combined velocity $V$?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 0)">$V = \frac{m_1 + m_2}{m_1} u_1$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 1)">$V = \frac{m_1}{m_1 + m_2} u_1$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 2)">$V = \frac{m_2}{m_1 + m_2} u_1$</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 3)">$V = \frac{m_1 m_2}{m_1 + m_2} u_1$</div>
+                    </div>
+                </div>
+                <div class="card p-6 quiz-card" data-correct="1">
+                    <p class="font-bold mb-4 text-sm">5. When comparing a soft collision (longer impact time $\Delta t$) with a hard collision (shorter impact time $\Delta t$) that achieve the exact same change in momentum $\Delta p$, the soft collision requires:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 0)">A larger average force.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 1)">A smaller average force.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 2)">The same average force.</div>
+                        <div class="p-3 rounded-lg quiz-option text-xs" onclick="handleQuizSelection(this, 3)">Zero average force.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="fixed bottom-0 w-full bg-white border-t border-slate-200 py-4 px-6 flex justify-between items-center shadow-2xl z-40">
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">Lesson Mastery</span>
+            <div class="w-32 md:w-64 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 font-bold text-sm hover:underline">Back to Top</button>
+    </div>
+
+    <script>
+        let progress = 0;
+        const steps = new Set();
+
+        function updateProgress(id, weight) {
+            if (!steps.has(id)) {
+                steps.add(id);
+                progress = Math.min(progress + weight, 100);
+                document.getElementById('progressBar').style.width = progress + "%";
+            }
+        }
+
+        // Momentum Calculator
+        function updateMomentumCalc() {
+            const m = parseFloat(document.getElementById('calcM').value);
+            const v = parseFloat(document.getElementById('calcV').value);
+            const factor = parseFloat(document.getElementById('unitM').value);
+            
+            if (!isNaN(m) && !isNaN(v)) {
+                const p = (m * factor) * v;
+                document.getElementById('calcRes').innerHTML = `${p.toFixed(2)} <span class="text-sm font-normal text-slate-400">$\\text{kg ms}^{-1}$</span>`;
+                updateProgress('calc-use', 5);
+                if(typeof MathJax !== 'undefined') MathJax.typeset();
+            }
+        }
+
+        // Newton's Cradle Animation
+        function animateCradle() {
+            const ball1 = document.getElementById('ball1');
+            const ball5 = document.getElementById('ball5');
+            
+            ball1.style.transform = "rotate(30deg)";
+            setTimeout(() => {
+                ball1.style.transform = "rotate(0deg)";
+                setTimeout(() => {
+                    ball5.style.transform = "rotate(-30deg)";
+                    setTimeout(() => {
+                        ball5.style.transform = "rotate(0deg)";
+                        updateProgress('cradle-sim', 10);
+                    }, 500);
+                }, 400);
+            }, 500);
+        }
+
+        // Collision Simulator
+        function runCollision(type) {
+            const a = document.getElementById('objA');
+            const b = document.getElementById('objB');
+            
+            a.style.transition = "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+            b.style.transition = "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+            
+            // Move together
+            a.style.left = "80px";
+            b.style.left = "120px";
+            
+            setTimeout(() => {
+                if (type === 'elastic') {
+                    a.style.left = "20px";
+                    b.style.left = "180px";
+                } else {
+                    a.style.left = "130px";
+                    b.style.left = "170px";
+                }
+                updateProgress('col-sim-' + type, 5);
+            }, 700);
+        }
+
+        // Marking Logic
+        function checkBasic(id, target) {
+            const val = parseFloat(document.getElementById('ansTask' + id).value);
+            const input = document.getElementById('ansTask' + id);
+            if (Math.abs(val - target) < 0.1) {
+                input.className = "w-full p-2 border border-green-500 bg-green-50 rounded font-mono text-sm shadow-sm";
+                updateProgress('task-basic-' + id, 5);
+            } else {
+                input.className = "w-full p-2 border border-red-500 bg-red-50 rounded font-mono text-sm shadow-sm";
+            }
+        }
+
+        function checkTask(id, target, tolerance = 0.1) {
+            const val = parseFloat(document.getElementById('ansFinal' + id).value);
+            const input = document.getElementById('ansFinal' + id);
+            if (Math.abs(val - target) < tolerance) {
+                input.className = "w-full p-3 border border-green-500 bg-green-50 rounded-xl font-mono text-sm shadow-sm";
+                updateProgress('task-final-' + id, 10);
+            } else {
+                input.className = "w-full p-3 border border-red-500 bg-red-50 rounded-xl font-mono text-sm shadow-sm";
+            }
+        }
+
+        function toggleSolution(id) {
+            const box = document.getElementById('sol' + id);
+            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function handleQuizSelection(optionElement, index) {
+            const parent = optionElement.closest('.quiz-card'); const options = parent.querySelectorAll('.quiz-option'); const correct = parseInt(parent.dataset.correct);
+            if (parent.dataset.answered === "true") return;
+            options.forEach(opt => opt.classList.remove('selected', 'correct', 'incorrect'));
+            if (index === correct) { optionElement.classList.add('correct'); updateProgress('quiz-' + Math.random(), 5); }
+            else { optionElement.classList.add('incorrect'); options[correct].classList.add('correct'); }
+            parent.dataset.answered = "true";
+        }
+
+        window.onload = updateMomentumCalc;
+    </script>
+
+    <svg style="width:0;height:0;position:absolute;">
+        <defs>
+            <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L0,10 L10,5 Z" fill="#ef4444" /></marker>
+            <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L0,10 L10,5 Z" fill="#22c55e" /></marker>
+            <marker id="arr-red-fbd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L0,8 L8,4 Z" fill="#f43f5e" /></marker>
+            <marker id="arr-blue-small" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 Z" fill="#0ea5e9" /></marker>
+            <marker id="arr-red-small" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 Z" fill="#f43f5e" /></marker>
+            <marker id="arr-indigo-small" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 Z" fill="#4f46e5" /></marker>
+        </defs>
+    </svg>
+</body>
+</html>
